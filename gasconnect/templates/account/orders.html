@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "macros.html" import pagination %}
+{% block title %}My Orders | GasConnect{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container d-flex justify-content-between align-items-end gap-3 flex-wrap">
+        <div>
+            <p class="section-kicker">Account</p>
+            <h1>My orders</h1>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('orders.new_order') }}"><i class="bi bi-cart-plus me-2"></i>New Order</a>
+    </div>
+</section>
+<section class="section-pad">
+    <div class="container">
+        <div class="table-responsive tool-panel">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Created</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for order in orders_page.items %}
+                    <tr>
+                        <td><a href="{{ url_for('orders.detail', order_number=order.order_number) }}">{{ order.order_number }}</a></td>
+                        <td><span class="status-pill">{{ order.status }}</span></td>
+                        <td>KES {{ "%.2f"|format(order.total_price) }}</td>
+                        <td>{{ order.created_at.strftime('%d %b %Y') }}</td>
+                        <td class="text-end">
+                            <form class="d-inline" method="post" action="{{ url_for('orders.reorder', order_number=order.order_number) }}">
+                                <button class="btn btn-sm btn-outline-primary" type="submit">Reorder</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center text-secondary py-4">No orders yet.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {{ pagination(orders_page, 'orders.account_orders') }}
+        </div>
+    </div>
+</section>
+{% endblock %}

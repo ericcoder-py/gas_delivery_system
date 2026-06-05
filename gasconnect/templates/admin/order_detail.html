@@ -1,0 +1,81 @@
+{% extends "admin/layout.html" %}
+{% block title %}Order {{ order.order_number }} | GasConnect{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+    <div>
+        <p class="section-kicker">Order</p>
+        <h2>{{ order.order_number }}</h2>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('admin.orders') }}">Back to Orders</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="tool-panel mb-4">
+            <h3 class="h5 mb-3">Order Items</h3>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Item</th><th>Quantity</th><th>Price</th><th class="text-end">Line Total</th></tr></thead>
+                    <tbody>
+                    {% for item in order.items %}
+                        <tr>
+                            <td>{{ item.product.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>KES {{ "%.2f"|format(item.price) }}</td>
+                            <td class="text-end">KES {{ "%.2f"|format(item.line_total) }}</td>
+                        </tr>
+                    {% endfor %}
+                    <tr><td colspan="3">Delivery Fee</td><td class="text-end">KES {{ "%.2f"|format(order.delivery_fee) }}</td></tr>
+                    <tr class="fw-bold"><td colspan="3">Total</td><td class="text-end">KES {{ "%.2f"|format(order.total_price) }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="tool-panel">
+            <h3 class="h5 mb-3">Tracking</h3>
+            <div class="tracking-timeline">
+                {% for status in order_statuses %}
+                    <div class="{{ 'complete' if loop.index0 <= order.status_index else '' }}">
+                        <span><i class="bi {{ 'bi-check2' if loop.index0 <= order.status_index else 'bi-circle' }}"></i></span>
+                        <strong>{{ status }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="summary-panel mb-4">
+            <h3 class="h5">Customer</h3>
+            <div class="invoice-lines">
+                <div><span>Name</span><strong>{{ order.full_name }}</strong></div>
+                <div><span>Phone</span><strong>{{ order.phone }}</strong></div>
+                <div><span>Email</span><strong>{{ order.email }}</strong></div>
+                <div><span>County</span><strong>{{ order.county }}</strong></div>
+                <div><span>Town</span><strong>{{ order.town }}</strong></div>
+                <div><span>Address</span><strong>{{ order.delivery_address }}</strong></div>
+                <div><span>Distance</span><strong>{{ "%.2f"|format(order.distance) }} KM</strong></div>
+            </div>
+        </div>
+        <form class="summary-panel" method="post" action="{{ url_for('admin.update_order_status', order_id=order.id) }}">
+            <h3 class="h5">Update Status</h3>
+            <div class="mb-3">
+                <label class="form-label" for="status">Status</label>
+                <select class="form-select" id="status" name="status">
+                    {% for item in statuses + ["Cancelled"] %}
+                        <option value="{{ item }}" {{ 'selected' if order.status == item else '' }}>{{ item }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="rider_name">Rider Name</label>
+                <input class="form-control" id="rider_name" name="rider_name" value="{{ order.rider_name or '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="rider_phone">Rider Phone</label>
+                <input class="form-control" id="rider_phone" name="rider_phone" value="{{ order.rider_phone or '' }}">
+            </div>
+            <button class="btn btn-primary w-100" type="submit">Update Order</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

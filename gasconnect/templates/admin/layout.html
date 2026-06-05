@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-inner">
+            <h1 class="h5 mb-3">Admin Dashboard</h1>
+            <nav class="admin-nav">
+                <a href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i>Overview</a>
+                <a href="{{ url_for('admin.orders') }}"><i class="bi bi-bag-check"></i>Orders</a>
+                <a href="{{ url_for('admin.products') }}"><i class="bi bi-boxes"></i>Products</a>
+                <a href="{{ url_for('admin.customers') }}"><i class="bi bi-people"></i>Customers</a>
+                <a href="{{ url_for('admin.inventory') }}"><i class="bi bi-clipboard-data"></i>Inventory</a>
+                <a href="{{ url_for('admin.schedule') }}"><i class="bi bi-calendar-week"></i>Schedule</a>
+            </nav>
+        </div>
+    </aside>
+    <div class="admin-content">
+        {% block admin_content %}{% endblock %}
+    </div>
+</section>
+{% endblock %}

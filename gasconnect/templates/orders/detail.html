@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} | GasConnect{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container d-flex justify-content-between align-items-end flex-wrap gap-3">
+        <div>
+            <p class="section-kicker">Tracking</p>
+            <h1>{{ order.order_number }}</h1>
+            <p class="text-secondary mb-0">{{ order.status }}</p>
+        </div>
+        {% if not public_tracking|default(false) %}
+            <a class="btn btn-outline-primary" href="{{ url_for('orders.account_orders') }}">My Orders</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="tool-panel mb-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                        <h2 class="h4 mb-0">Order Tracking</h2>
+                        <span class="status-pill">{{ order.status }}</span>
+                    </div>
+                    {% if order.status == "Cancelled" %}
+                        <div class="alert alert-warning mb-0">This order was cancelled.</div>
+                    {% else %}
+                        <div class="progress order-progress mb-4" role="progressbar" aria-valuenow="{{ order.progress_percent }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar" style="width: {{ order.progress_percent }}%"></div>
+                        </div>
+                        <div class="tracking-timeline">
+                            {% for status in order_statuses %}
+                                <div class="{{ 'complete' if loop.index0 <= order.status_index else '' }}">
+                                    <span><i class="bi {{ 'bi-check2' if loop.index0 <= order.status_index else 'bi-circle' }}"></i></span>
+                                    <strong>{{ status }}</strong>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="tool-panel">
+                    <h2 class="h4 mb-3">Itemized Invoice</h2>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Unit Price</th>
+                                <th class="text-end">Line Total</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for item in order.items %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>KES {{ "%.2f"|format(item.price) }}</td>
+                                    <td class="text-end">KES {{ "%.2f"|format(item.line_total) }}</td>
+                                </tr>
+                            {% endfor %}
+                            <tr>
+                                <td colspan="3">Delivery Fee</td>
+                                <td class="text-end">KES {{ "%.2f"|format(order.delivery_fee) }}</td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td colspan="3">Total Cost</td>
+                                <td class="text-end">KES {{ "%.2f"|format(order.total_price) }}</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="summary-panel">
+                    <h2 class="h4">Delivery Details</h2>
+                    {% if not public_tracking|default(false) %}
+                        <div class="invoice-lines">
+                            <div><span>Name</span><strong>{{ order.full_name }}</strong></div>
+                            <div><span>Phone</span><strong>{{ order.phone }}</strong></div>
+                            <div><span>Email</span><strong>{{ order.email }}</strong></div>
+                            <div><span>Address</span><strong>{{ order.delivery_address }}</strong></div>
+                            <div><span>Town</span><strong>{{ order.town }}</strong></div>
+                            <div><span>Distance</span><strong>{{ "%.2f"|format(order.distance) }} KM</strong></div>
+                        </div>
+                    {% else %}
+                        <div class="invoice-lines">
+                            <div><span>Town</span><strong>{{ order.town }}</strong></div>
+                            <div><span>Distance</span><strong>{{ "%.2f"|format(order.distance) }} KM</strong></div>
+                            <div><span>Created</span><strong>{{ order.created_at.strftime('%d %b %Y') }}</strong></div>
+                        </div>
+                    {% endif %}
+                    {% if order.rider_name %}
+                        <hr>
+                        <h3 class="h6">Assigned Rider</h3>
+                        <p class="mb-1">{{ order.rider_name }}</p>
+                        {% if not public_tracking|default(false) %}
+                            <p class="text-secondary mb-0">{{ order.rider_phone }}</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}New Order | GasConnect{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <p class="section-kicker">Order</p>
+        <h1>Create gas order</h1>
+        <p class="text-secondary mb-0">Distance, delivery fee, product cost, and total price are calculated before submission.</p>
+    </div>
+</section>
+
+<section class="section-pad">
+    <div class="container">
+        <form class="row g-4" id="orderForm" method="post" data-distance-url="{{ url_for('main.api_distance') }}">
+            <div class="col-xl-8">
+                <div class="tool-panel mb-4">
+                    <h2 class="h4 mb-3">Customer Details</h2>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label" for="full_name">Full Name</label>
+                            <input class="form-control" id="full_name" name="full_name" value="{{ current_user.name }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="phone">Phone Number</label>
+                            <input class="form-control" id="phone" name="phone" value="{{ current_user.phone }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="email">Email</label>
+                            <input class="form-control" type="email" id="email" name="email" value="{{ current_user.email }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tool-panel mb-4">
+                    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
+                        <h2 class="h4 mb-0">Location Details</h2>
+                        <button class="btn btn-outline-primary btn-sm" type="button" id="useLocationBtn"><i class="bi bi-crosshair me-2"></i>Use Current Location</button>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="delivery_address">Delivery Address</label>
+                            <textarea class="form-control" id="delivery_address" name="delivery_address" rows="3" required>{{ current_user.delivery_address or '' }}</textarea>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="county">County</label>
+                            <input class="form-control" id="county" name="county" value="{{ current_user.county or '' }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="town">Town</label>
+                            <input class="form-control" id="town" name="town" value="{{ current_user.town or '' }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="street">Street</label>
+                            <input class="form-control" id="street" name="street" value="{{ current_user.street or '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="landmark">Landmark</label>
+                            <input class="form-control" id="landmark" name="landmark" value="{{ current_user.landmark or '' }}">
+                        </div>
+                    </div>
+                    <input type="hidden" id="latitude" name="latitude">
+                    <input type="hidden" id="longitude" name="longitude">
+                </div>
+
+                <div class="tool-panel">
+                    <h2 class="h4 mb-3">Gas Details</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="category">Service</label>
+                            <select class="form-select" id="category" name="category" required>
+                                <option value="Gas Refill">Gas Refill</option>
+                                <option value="New Cylinder">New Gas Cylinder</option>
+                                <option value="Empty Cylinder Purchase">Sell Empty Cylinder</option>
+                                <option value="Gas Burner">Gas Burner</option>
+                                <option value="Gas Griller">Gas Griller</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="product_id">Product</label>
+                            <select class="form-select" id="product_id" name="product_id" required>
+                                {% for product in products %}
+                                    <option
+                                        value="{{ product.id }}"
+                                        data-category="{{ product.category }}"
+                                        data-name="{{ product.name }}"
+                                        data-price="{{ product.price }}"
+                                        data-stock="{{ product.stock }}"
+                                        data-brand="{{ product.brand or '' }}"
+                                        data-size="{{ product.cylinder_size or '' }}"
+                                        data-type="{{ product.cylinder_type or '' }}">
+                                        {{ product.name }} - KES {{ "%.2f"|format(product.price) }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="gas_brand">Gas Brand</label>
+                            <select class="form-select" id="gas_brand" name="gas_brand">
+                                <option value="">Any</option>
+                                {% for brand in gas_brands %}
+                                    <option value="{{ brand }}">{{ brand }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="cylinder_size">Cylinder Size</label>
+                            <select class="form-select" id="cylinder_size" name="cylinder_size">
+                                <option value="">Any</option>
+                                {% for size in cylinder_sizes %}
+                                    <option value="{{ size }}">{{ size }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="cylinder_type">Cylinder Type</label>
+                            <select class="form-select" id="cylinder_type" name="cylinder_type">
+                                <option value="">Any</option>
+                                <option value="Refill">Refill</option>
+                                <option value="New Cylinder">New Cylinder</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="quantity">Quantity</label>
+                            <input class="form-control" type="number" min="1" value="1" id="quantity" name="quantity" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="distanceDisplay">Distance in KM</label>
+                            <input class="form-control" id="distanceDisplay" readonly value="0.00">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="deliveryFeeDisplay">Delivery Cost</label>
+                            <input class="form-control" id="deliveryFeeDisplay" readonly value="KES 0.00">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="totalDisplay">Total Cost</label>
+                            <input class="form-control fw-bold" id="totalDisplay" readonly value="KES 0.00">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="notes">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4">
+                <div class="summary-panel sticky-xl-top">
+                    <p class="section-kicker">Invoice</p>
+                    <h2 class="h4">Order Summary</h2>
+                    <div class="invoice-lines">
+                        <div><span>Selected Item</span><strong id="summaryProduct">-</strong></div>
+                        <div><span>Quantity</span><strong id="summaryQuantity">1</strong></div>
+                        <div><span>Product Cost</span><strong id="summaryProductCost">KES 0.00</strong></div>
+                        <div><span>Delivery Cost</span><strong id="summaryDeliveryCost">KES 0.00</strong></div>
+                        <div><span>Distance</span><strong id="summaryDistance">0.00 KM</strong></div>
+                    </div>
+                    <div class="summary-total">
+                        <span>Total Cost</span>
+                        <strong id="summaryTotal">KES 0.00</strong>
+                    </div>
+                    <div class="alert alert-info small mt-3 mb-0" id="stockNotice">Stock is checked before order submission.</div>
+                    <button class="btn btn-primary btn-lg w-100 mt-3" type="submit"><i class="bi bi-send me-2"></i>Place Order</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/order.js') }}"></script>
+{% endblock %}

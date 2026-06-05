@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Schedule | GasConnect{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <p class="section-kicker">Schedule</p>
+        <h1>Business hours</h1>
+        <p class="text-secondary mb-0">Orders can be placed any time. Delivery and admin confirmations follow the current schedule.</p>
+    </div>
+</section>
+<section class="section-pad">
+    <div class="container">
+        <div class="schedule-list schedule-wide">
+            {% for item in schedules %}
+                <div><span>{{ item.day }}</span><strong>{{ item.hours_label }}</strong></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

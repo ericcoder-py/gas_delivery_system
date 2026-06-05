@@ -1,0 +1,28 @@
+{% extends "admin/layout.html" %}
+{% block title %}Business Schedule | GasConnect{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+    <div>
+        <p class="section-kicker">Admin</p>
+        <h2>Business Schedule</h2>
+    </div>
+</div>
+
+<form class="tool-panel" method="post">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Day</th><th>Opening Time</th><th>Closing Time</th></tr></thead>
+            <tbody>
+            {% for item in schedules %}
+                <tr>
+                    <td>{{ item.day }}</td>
+                    <td><input class="form-control" type="time" name="opening_time_{{ item.id }}" value="{{ item.opening_time.strftime('%H:%M') }}" required></td>
+                    <td><input class="form-control" type="time" name="closing_time_{{ item.id }}" value="{{ item.closing_time.strftime('%H:%M') }}" required></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <button class="btn btn-primary" type="submit">Save Schedule</button>
+</form>
+{% endblock %}

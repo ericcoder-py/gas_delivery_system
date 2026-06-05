@@ -1,0 +1,71 @@
+{% extends "admin/layout.html" %}
+{% block title %}{{ title }} | GasConnect{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+    <div>
+        <p class="section-kicker">Products</p>
+        <h2>{{ title }}</h2>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('admin.products') }}">Back to Products</a>
+</div>
+
+<form class="tool-panel" method="post">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="name">Product Name</label>
+            <input class="form-control" id="name" name="name" value="{{ product.name or '' }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="category">Category</label>
+            <select class="form-select" id="category" name="category" required>
+                {% for item in categories %}
+                    <option value="{{ item }}" {{ 'selected' if product.category == item else '' }}>{{ item }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="description">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3" required>{{ product.description or '' }}</textarea>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="price">Price</label>
+            <input class="form-control" type="number" min="0" step="0.01" id="price" name="price" value="{{ product.price or 0 }}" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="stock">Stock</label>
+            <input class="form-control" type="number" min="0" id="stock" name="stock" value="{{ product.stock or 0 }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="image">Image URL</label>
+            <input class="form-control" type="url" id="image" name="image" value="{{ product.image or '' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="brand">Gas Brand</label>
+            <select class="form-select" id="brand" name="brand">
+                <option value="">Not Applicable</option>
+                {% for brand in brands %}
+                    <option value="{{ brand }}" {{ 'selected' if product.brand == brand else '' }}>{{ brand }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="cylinder_size">Cylinder Size</label>
+            <select class="form-select" id="cylinder_size" name="cylinder_size">
+                <option value="">Not Applicable</option>
+                {% for size in sizes %}
+                    <option value="{{ size }}" {{ 'selected' if product.cylinder_size == size else '' }}>{{ size }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="cylinder_type">Cylinder Type</label>
+            <select class="form-select" id="cylinder_type" name="cylinder_type">
+                <option value="">Not Applicable</option>
+                <option value="Refill" {{ 'selected' if product.cylinder_type == 'Refill' else '' }}>Refill</option>
+                <option value="New Cylinder" {{ 'selected' if product.cylinder_type == 'New Cylinder' else '' }}>New Cylinder</option>
+            </select>
+        </div>
+    </div>
+    <button class="btn btn-primary mt-4" type="submit">Save Product</button>
+</form>
+{% endblock %}

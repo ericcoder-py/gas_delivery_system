@@ -1,0 +1,128 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin Dashboard | GasConnect{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+    <div>
+        <p class="section-kicker">Admin</p>
+        <h2>Overview</h2>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('admin.product_new') }}"><i class="bi bi-plus-lg me-2"></i>Add Product</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="metric-card"><span>Total Orders</span><strong>{{ total_orders }}</strong><i class="bi bi-bag-check"></i></div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="metric-card"><span>Total Revenue</span><strong>KES {{ "%.2f"|format(total_revenue) }}</strong><i class="bi bi-cash-stack"></i></div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="metric-card"><span>Total Customers</span><strong>{{ total_customers }}</strong><i class="bi bi-people"></i></div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="metric-card"><span>Pending Deliveries</span><strong>{{ pending_deliveries }}</strong><i class="bi bi-truck"></i></div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-7">
+        <div class="tool-panel h-100">
+            <h3 class="h5">Monthly Sales</h3>
+            <canvas id="monthlySalesChart" height="130"></canvas>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="tool-panel h-100">
+            <h3 class="h5">Delivery Statistics</h3>
+            <canvas id="deliveryStatsChart" height="130"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-7">
+        <div class="tool-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 mb-0">Recent Orders</h3>
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.orders') }}">View Orders</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead>
+                    <tbody>
+                    {% for order in recent_orders %}
+                        <tr>
+                            <td><a href="{{ url_for('admin.order_detail', order_id=order.id) }}">{{ order.order_number }}</a></td>
+                            <td>{{ order.full_name }}</td>
+                            <td><span class="status-pill">{{ order.status }}</span></td>
+                            <td>KES {{ "%.2f"|format(order.total_price) }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="text-center text-secondary py-4">No orders yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-5">
+        <div class="tool-panel mb-4">
+            <h3 class="h5">Product Sales</h3>
+            <canvas id="productSalesChart" height="140"></canvas>
+        </div>
+        <div class="tool-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="h5 mb-0">Low Stock Alerts</h3>
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.inventory') }}">Inventory</a>
+            </div>
+            {% for product in low_stock %}
+                <div class="stock-alert">
+                    <span>{{ product.name }}</span>
+                    <strong>{{ product.stock }} left</strong>
+                </div>
+            {% else %}
+                <p class="text-secondary mb-0">No low stock items.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const monthlySales = {{ monthly_sales|tojson }};
+const productSales = {{ product_sales|tojson }};
+const deliveryStats = {{ delivery_stats|tojson }};
+
+function renderBarChart(id, label, data, color) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(data),
+            datasets: [{ label, data: Object.values(data), backgroundColor: color, borderRadius: 6 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+}
+
+function renderDoughnutChart(id, data) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return;
+    new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(data),
+            datasets: [{ data: Object.values(data), backgroundColor: ['#2563eb', '#f97316', '#16a34a', '#eab308', '#dc2626', '#7c3aed', '#0891b2'] }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+}
+
+renderBarChart('monthlySalesChart', 'Sales', monthlySales, '#2563eb');
+renderBarChart('productSalesChart', 'Units', productSales, '#f97316');
+renderDoughnutChart('deliveryStatsChart', deliveryStats);
+</script>
+{% endblock %}

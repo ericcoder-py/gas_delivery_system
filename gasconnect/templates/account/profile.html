@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Profile | GasConnect{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <p class="section-kicker">Account</p>
+        <h1>Profile</h1>
+    </div>
+</section>
+<section class="section-pad">
+    <div class="container">
+        <form class="tool-panel" method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="name">Full Name</label>
+                    <input class="form-control" id="name" name="name" value="{{ current_user.name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="phone">Phone Number</label>
+                    <input class="form-control" id="phone" name="phone" value="{{ current_user.phone }}" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="delivery_address">Delivery Address</label>
+                    <textarea class="form-control" id="delivery_address" name="delivery_address" rows="3">{{ current_user.delivery_address or '' }}</textarea>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="county">County</label>
+                    <input class="form-control" id="county" name="county" value="{{ current_user.county or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="town">Town</label>
+                    <input class="form-control" id="town" name="town" value="{{ current_user.town or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="street">Street</label>
+                    <input class="form-control" id="street" name="street" value="{{ current_user.street or '' }}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="landmark">Landmark</label>
+                    <input class="form-control" id="landmark" name="landmark" value="{{ current_user.landmark or '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="password">New Password</label>
+                    <input class="form-control" type="password" id="password" name="password" autocomplete="new-password">
+                </div>
+            </div>
+            <button class="btn btn-primary mt-4" type="submit">Update Profile</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

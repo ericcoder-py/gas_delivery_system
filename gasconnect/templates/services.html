@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Services | GasConnect{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <p class="section-kicker">Services</p>
+        <h1>Gas delivery and cylinder management</h1>
+        <p class="text-secondary mb-0">Choose refills, new cylinders, empty cylinder buybacks, burners, and grillers from one responsive ordering flow.</p>
+    </div>
+</section>
+<section class="section-pad">
+    <div class="container">
+        <div class="row g-3">
+            {% for category in categories %}
+                <div class="col-md-6 col-xl-4">
+                    <div class="service-card h-100">
+                        <div class="icon-badge"><i class="bi {{ category.icon }}"></i></div>
+                        <h2 class="h4">{{ category.title }}</h2>
+                        <p class="text-secondary">{{ category.description }}</p>
+                        <a class="btn btn-outline-primary" href="{{ url_for('orders.new_order') }}">Start Order</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

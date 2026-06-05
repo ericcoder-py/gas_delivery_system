@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Track Order | GasConnect{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <p class="section-kicker">Tracking</p>
+        <h1>Track your order</h1>
+        <p class="text-secondary mb-0">Enter the order number generated after checkout.</p>
+    </div>
+</section>
+<section class="section-pad">
+    <div class="container narrow-container">
+        <form class="tool-panel" method="post">
+            <label class="form-label" for="order_number">Order Number</label>
+            <div class="input-group input-group-lg">
+                <input class="form-control" id="order_number" name="order_number" placeholder="GC-123456" required>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search me-2"></i>Track</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

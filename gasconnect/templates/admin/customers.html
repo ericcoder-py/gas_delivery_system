@@ -1,0 +1,50 @@
+{% extends "admin/layout.html" %}
+{% from "macros.html" import pagination %}
+{% block title %}Customers | GasConnect{% endblock %}
+{% block admin_content %}
+<div class="admin-header">
+    <div>
+        <p class="section-kicker">Admin</p>
+        <h2>Customer Management</h2>
+    </div>
+</div>
+
+<form class="tool-panel mb-4" method="get">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-10">
+            <label class="form-label" for="search">Search Customers</label>
+            <input class="form-control" id="search" name="search" value="{{ search }}" placeholder="Name, email, phone">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100" type="submit">Search</button>
+        </div>
+    </div>
+</form>
+
+<div class="tool-panel">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Customer</th><th>Contact</th><th>Orders</th><th>Recent Order History</th></tr></thead>
+            <tbody>
+            {% for customer in customers_page.items %}
+                <tr>
+                    <td>{{ customer.name }}<br><small>{{ customer.town or 'No town saved' }}</small></td>
+                    <td>{{ customer.email }}<br><small>{{ customer.phone }}</small></td>
+                    <td>{{ customer.orders.count() }}</td>
+                    <td>
+                        {% for order in recent_orders[customer.id] %}
+                            <a class="badge text-bg-light text-decoration-none" href="{{ url_for('admin.order_detail', order_id=order.id) }}">{{ order.order_number }}</a>
+                        {% else %}
+                            <span class="text-secondary">No orders</span>
+                        {% endfor %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="text-center text-secondary py-4">No customers found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {{ pagination(customers_page, 'admin.customers', {'search': search}) }}
+</div>
+{% endblock %}
